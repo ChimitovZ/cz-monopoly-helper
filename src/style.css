@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #090e10;
+  --color-foreground: #f3f8f6;
+  --color-muted: #0c1214;
+  --color-muted-foreground: #9caaa8;
+  --color-primary: #61e6b2;
+  --color-primary-foreground: #052d22;
+  --color-secondary: #202b2d;
+  --color-secondary-foreground: #ebf4f1;
+  --color-input: #33403f;
+  --color-ring: #61e6b2;
+  --color-border: #283432;
+}
+:root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; background: var(--color-background); color: var(--color-foreground) }
+body { min-height: 100svh; background: radial-gradient(ellipse at 29% 33%, #0c2b24, transparent 53%); font-variant-numeric: tabular-nums }
+button:not(:disabled) { cursor: pointer }
+main { width: min(100% - 40px, 980px); margin: auto; padding-bottom: max(32px, env(safe-area-inset-bottom)) }
+.between, .brand, .status, .resume, .hint, .entry, .profiles { display:flex; align-items:center; gap:10px }
+.between { justify-content:space-between }
+header { height: 92px; border-bottom: 1px solid #ffffff12 }
+.brand { font-size: 23px; font-weight: 700; letter-spacing: -.8px }
+.brand svg { color: var(--color-primary); width: 29px; height: 29px }
+.caption, small, .hint, .intro p, .status { color: var(--color-muted-foreground); font-size: 14px }
+small { display:block; overflow-wrap:anywhere }
+.welcome, .dashboard { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; align-items:start }
+.welcome { align-items:center; min-height: calc(94svh - 92px); padding: 48px 0; gap: 8% }
+.intro { text-align:center }
+.art { width: min(100%, 420px); margin:auto; filter: drop-shadow(0 21px 19px #0005) }
+h1 { font-weight: 650; font-size: clamp(32px, 4vw, 50px); letter-spacing: -.045em; margin: 14px 0 6px; line-height:1.2 }
+.intro p { font-size: 16px; color:#afbfbb }
+.panel, dialog { border:1px solid #ffffff1a; background: #141c1e; border-radius: 24px; box-shadow: 0 14px 46px #0002 }
+.setup { padding: 32px }
+[data-slot=tabs-list] { width:100%; height:48px; border-radius:14px; padding:4px; background:#0a1012 }
+[data-slot=tabs-trigger] { color:#a0aeac; border-radius:10px; font-weight:550 }
+[data-slot=tabs-trigger][data-state=active] { background:#243532; color:#85f0c6; border-color:#35514a }
+form { display:grid; gap:20px; min-width:0 }
+.setup form { margin-top:17px }
+label { display:grid; gap:8px; font-weight:500; color:#d5dfdd; font-size:14px }
+.field { position:relative }
+.field svg { position:absolute; width:19px; top:50%; transform:translateY(-50%); left:16px; color:#8da19b; pointer-events:none }
+[data-slot=input] { font-weight:400; font-size:16px; width:100%; height:52px; border:1px solid #303d3d; background:#0c1315; color:white; border-radius:13px; padding:0 15px }
+.field input { padding-left:46px }
+input::placeholder { color:#859491 }
+[data-slot=button] { min-height:44px; border-radius:12px; font-weight:550 }
+form [type=submit] { height:54px; margin-top:5px; font-weight:650; font-size:16px; gap:12px }
+form [type=submit] svg, .hint svg { width:20px; height:20px; flex-shrink:0 }
+.hint { margin:22px auto 0; max-width:295px; font-size:13px; line-height:1.45 }
+.resume { justify-content:center; font-size:14px; margin-top:22px; color:var(--color-primary) }
+.resume svg { width:16px }
+.status { gap:7px; font-size:13px }
+.status::before { content:''; width:7px; height:7px; border-radius:50%; background:#efbc6a }
+.online::before { background:var(--color-primary) }
+.room { margin:24px 0 }
+.room strong { font-size:20px }
+.profiles { overflow:auto; scrollbar-width:thin; gap:8px }
+:is(.profiles, .recipients) [aria-pressed=true] { background:#163f34; color:#8efad0; border:1px solid #327761 }
+.balance { padding:26px; border-radius:24px; border:1px solid #398568; background: repeating-radial-gradient(ellipse at 117% 0%, transparent 0 6px, #acffdb12 7px, transparent 8px), linear-gradient(120deg,#0d664f,#06372f) }
+.balance small { color:#d1ede3 }
+.balance strong { display:block; font-size:clamp(36px,5vw,54px); letter-spacing:-.04em; line-height:1.1; margin:8px 0 26px; overflow-wrap:anywhere }
+.balance span { color:#a8e8ce; font-size:.7em }
+.balance button { height:72px; flex-direction:column; gap:6px; background:#072e28cc; color:white; padding:0; font-size:13px }
+.balance button:first-child { background:var(--color-primary); color:#062e24 }
+.balance button svg { width:20px; height:20px }
+.balance button:hover { filter: brightness(1.13) }
+h2 { font-size:18px; font-weight:600 }
+.dice, .ledger { padding:18px }
+.dice div { margin-right:auto }
+.dice button { color:var(--color-primary); padding:10px }
+.dice svg { width:24px; height:24px }
+.entry { width:100%; text-align:left; padding:14px 2px; font-size:15px; flex-wrap:wrap }
+.entry + .entry { border-top:1px solid #ffffff10 }
+.entry span { flex:1; min-width:65px; overflow-wrap:anywhere }
+.entry strong { max-width:100%; overflow-wrap:anywhere }
+.entry svg { width:16px; color:#97aaa6 }
+.entry small { font-size:12px }
+.avatar { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#392d48; color:#dfbcff }
+.tone1 { background:#154034; color:#90f4c9 }
+.tone2 { background:#453823; color:#ffd593 }
+.tone3 { background:#233952; color:#b3d9ff }
+dialog { width:min(420px, 100% - 24px); margin:auto; padding:24px; color:inherit }
+dialog::backdrop { background:#020606b8; backdrop-filter:blur(6px) }
+[role=alert] { color:#ffaaa6; font-size:14px }
+[data-sonner-toaster][data-sonner-theme=dark] { --normal-bg:#1c3430; --normal-border:#477664; --normal-text:#f3f8f6 }
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast] { transition:none !important; animation:none !important }
+}
+@media (max-width: 800px) {
+  main { width:min(100% - 32px,480px) }
+  header { height:66px }
+  .welcome, .dashboard { grid-template-columns: minmax(0,1fr); gap:16px; min-height:0 }
+  .welcome { padding:18px 0 0; gap:24px }
+  .art { width:min(70%, 30svh) }
+  h1 { margin-top:8px }
+  .intro p { font-size:14px }
+  .setup, .balance { padding:20px }
+  .room { margin:16px 0 }
+  .ledger, .dice { padding:12px }
+  .setup form { margin-top:10px; gap:16px }
+  .hint { margin-top:16px }
+  dialog { margin:auto 0 0; width:100%; max-width:none; border-radius:24px 24px 0 0; padding:20px 20px max(24px,env(safe-area-inset-bottom)) }
+}
+@media (max-width:360px) {
+  .setup,.balance { padding:14px }
+  .balance button, [data-slot=tabs-trigger] { font-size:12px }
+  .room button { padding:10px }
+}
+dialog .transfer { gap: 12px }

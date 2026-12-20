@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes, randomInt, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const dbFile = process.env.DB_FILE || 'data/rooms.sqlite';
@@ -16,8 +16,11 @@ const save = db.prepare('INSERT OR REPLACE INTO rooms VALUES(?,?)');
 const seen = db.prepare('SELECT code FROM requests WHERE owner=? AND id=?');
 const remember = db.prepare('INSERT INTO requests VALUES(?,?,?)');
 const streams = new Map();
-const files = new Map([['/', 'text/html'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css']]
-  .map(([url, type]) => [url, { type, data: readFileSync(new URL('./public' + (url === '/' ? '/index.html' : url), import.meta.url)) }]));
+const chunks = readdirSync(new URL('./dist/chunks/', import.meta.url))
+  .filter(name => name.endsWith('.js'))
+  .map(name => ['/chunks/' + name, 'text/javascript']);
+const files = new Map([...chunks, ['/', 'text/html'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css']]
+  .map(([url, type]) => [url, { type, data: readFileSync(new URL('./dist' + (url === '/' ? '/index.html' : url), import.meta.url)) }]));
 
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
