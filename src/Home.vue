@@ -46,7 +46,7 @@ const last = localStorage.getItem('lastRoom')
           <Button type="submit" :disabled="busy">{{ busy ? 'Подключение…' : mode === 'join' ? 'Войти в комнату' : 'Создать комнату' }} <ArrowRight /></Button>
         </form>
       </Tabs>
-      <a v-if="last && /^[A-HJ-NP-Z2-9]{6}$/.test(last)" class="resume" :href="'/?room=' + last"><RotateCcw />Вернуться в комнату {{ last }}</a>
+      <a v-if="last && /^[A-HJ-NP-Z2-9]{6}$/.test(last)" class="resume" :href="'?room=' + last"><RotateCcw />Вернуться в комнату {{ last }}</a>
       <p class="hint"><UsersRound />На одном телефоне могут играть несколько человек</p>
     </section>
   </div>

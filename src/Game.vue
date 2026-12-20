@@ -4,10 +4,11 @@ import { ArrowDownLeft, ArrowUpRight, Send, UserPlus, Bell, Share2, Dice5, Dice3
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import AmountField from './AmountField.vue'
+import PlayerSelect from './PlayerSelect.vue'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { sound, vibration, soundAvailable, vibrationAvailable, alertError, toggleAlert } from './alerts'
-import { usePreferredReducedMotion } from '@vueuse/core'
+import { useElementSize, usePreferredReducedMotion } from '@vueuse/core'
 import { motion } from 'motion-v'
 import { toast, Toaster } from 'vue-sonner'
 import 'vue-sonner/style.css'
@@ -27,6 +28,19 @@ const titles = { pay: 'Перевести', deposit: 'Внести в банк',
 const player = (id: number) => props.room.players.find(p => p.id === id)!
 const current = computed(() => player(props.active))
 const mine = computed(() => props.room.players.filter(p => p.mine))
+const tab = ref('players')
+const ledgerBody = ref<HTMLElement>()
+const { height } = useElementSize(ledgerBody)
+const total = computed(() => tab.value === 'players' ? props.room.players.length : props.room.history.length)
+const page = ref(0)
+const pageSize = computed(() => {
+  const rows = Math.floor(height.value / 56)
+  return Math.max(1, total.value <= rows ? rows : Math.floor((height.value - 44) / 56))
+})
+const pages = computed(() => Math.ceil(total.value / pageSize.value))
+const start = computed(() => page.value * pageSize.value)
+watch(tab, () => { page.value = 0 })
+watch(pages, count => { page.value = Math.max(0, Math.min(page.value, count - 1)) })
 const roll = computed(() => props.room.history.find(e => e.dice))
 const initialRoll = roll.value?.id
 const fmt = (n: number) => n.toLocaleString('ru-RU')
@@ -105,7 +119,8 @@ async function invite() {
   <div class="dashboard">
     <section class="grid content-start gap-4 min-w-0">
       <div class="profiles">
-        <Button v-for="p in mine" :key="p.id" variant="secondary" :aria-pressed="active === p.id" :disabled="busy" @click="emit('choose', p.id)">{{ p.name }}</Button>
+        <PlayerSelect v-if="mine.length > 1" label="Активный игрок" :players="mine" :model-value="active"
+          :disabled="busy" @update:model-value="emit('choose', $event)" />
         <Button variant="secondary" @click="open('join')"><UserPlus />Игрок</Button>
       </div>
       <div class="balance">
@@ -123,7 +138,13 @@ async function invite() {
       </div>
       <div class="panel dice">
         <div class="between">
-          <div><h2>Кубики</h2><small aria-live="polite">{{ roll?.dice ? player(roll.actor).name + ' · ' + diceText(roll.dice) : 'Бросить 1 или 2' }}</small></div>
+          <div>
+            <h2>Кубики</h2>
+            <small aria-live="polite">
+              <template v-if="roll?.dice"><span class="truncate">{{ player(roll.actor).name }}</span> · {{ diceText(roll.dice) }}</template>
+              <template v-else>Бросить 1 или 2</template>
+            </small>
+          </div>
           <Button v-for="count in [1,2]" :key="count" variant="secondary" :disabled="busy"
             :aria-label="count === 1 ? 'Бросить один кубик' : 'Бросить два кубика'"
             @click="emit('operate', { type: 'roll', actor: active, count }, () => { if (roll?.dice) toast(player(roll.actor).name + ' · ' + diceText(roll.dice)) })">
@@ -134,27 +155,34 @@ async function invite() {
       </div>
       <p v-if="error && !opened" role="alert">{{ error }}</p>
     </section>
-    <Tabs default-value="players" class="panel ledger">
+    <Tabs v-model="tab" class="panel ledger">
       <TabsList aria-label="Комната">
         <TabsTrigger value="players"><UsersRound />Игроки · {{ room.players.length }}</TabsTrigger>
         <TabsTrigger value="history"><History />История</TabsTrigger>
       </TabsList>
-      <TabsContent value="players">
-        <button v-for="p in room.players" :key="p.id" class="entry" :disabled="active === p.id || busy" @click="open('pay', p.id)">
-          <b class="avatar" :class="'tone' + p.id % 4">{{ Array.from(p.name)[0].toUpperCase() }}</b>
-          <span>{{ p.name }}<small v-if="p.mine">{{ active === p.id ? 'Вы' : 'На этом телефоне' }}</small></span>
-          <strong>{{ fmt(p.balance) }}</strong><ChevronRight :class="{ invisible: active === p.id }" />
-        </button>
-      </TabsContent>
-      <TabsContent value="history">
-        <div v-for="e in room.history" :key="e.id" class="entry">
-          <small>{{ new Date(e.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) }}</small>
-          <span>{{ label(e) }}</span><strong>{{ e.dice ? diceText(e.dice) : fmt(e.amount ?? room.initial) }}</strong>
+      <div ref="ledgerBody" class="ledger-body">
+        <TabsContent value="players">
+          <button v-for="p in room.players.slice(start, start + pageSize)" :key="p.id" class="entry" :title="p.name" :disabled="active === p.id || busy" @click="open('pay', p.id)">
+            <b class="avatar" :class="'tone' + p.id % 4">{{ Array.from(p.name)[0].toUpperCase() }}</b>
+            <span><span class="block truncate">{{ p.name }}</span><small v-if="p.mine" class="truncate">{{ active === p.id ? 'Вы' : 'На этом телефоне' }}</small></span>
+            <strong>{{ fmt(p.balance) }}</strong><ChevronRight :class="{ invisible: active === p.id }" />
+          </button>
+        </TabsContent>
+        <TabsContent value="history">
+          <button v-for="e in room.history.slice(start, start + pageSize)" :key="e.id" class="entry" :title="label(e)"
+            @click="toast(label(e), { description: e.dice ? diceText(e.dice) : fmt(e.amount ?? room.initial) })">
+            <small>{{ new Date(e.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) }}</small>
+            <span class="truncate">{{ label(e) }}</span><strong>{{ e.dice ? diceText(e.dice) : fmt(e.amount ?? room.initial) }}</strong>
+          </button>
+        </TabsContent>
+        <div v-if="pages > 1" class="between pager">
+          <Button variant="secondary" aria-label="Предыдущая страница" :disabled="page === 0" @click="page--"><ChevronRight class="rotate-180" /></Button>
+          <small aria-live="polite">{{ page + 1 }} / {{ pages }}</small>
+          <Button variant="secondary" aria-label="Следующая страница" :disabled="page + 1 >= pages" @click="page++"><ChevronRight /></Button>
         </div>
-      </TabsContent>
+      </div>
     </Tabs>
   </div>
-  <a class="resume" href="/">На главную</a>
 
   <dialog ref="modal" aria-labelledby="title" @cancel.prevent="!busy && close()">
     <div class="between mb-4">
@@ -173,10 +201,15 @@ async function invite() {
         <fieldset v-if="action === 'pay'" class="min-w-0">
           <legend class="mb-2 text-sm font-medium">Получатель</legend>
           <div class="recipients flex flex-wrap gap-2">
-            <Button v-for="p in room.players.filter(p => p.id !== active)" :key="p.id"
-              type="button" variant="secondary" :aria-pressed="recipient === p.id" :disabled="busy"
-              class="h-auto max-w-full whitespace-normal wrap-anywhere"
-              @click="recipient = p.id; emit('clear')">{{ p.name }}</Button>
+            <PlayerSelect v-if="room.players.length > 3 || room.players.some(p => p.name.length > 10)"
+              v-model="recipient" label="Получатель" :players="room.players.filter(p => p.id !== active)"
+              :portal="modal" :disabled="busy" @update:model-value="emit('clear')" />
+            <template v-else>
+              <Button v-for="p in room.players.filter(p => p.id !== active)" :key="p.id"
+                type="button" variant="secondary" :aria-pressed="recipient === p.id" :disabled="busy"
+                class="h-auto max-w-full whitespace-normal wrap-anywhere"
+                @click="recipient = p.id; emit('clear')">{{ p.name }}</Button>
+            </template>
           </div>
         </fieldset>
         <AmountField v-if="opened" :disabled="busy" @change="amount = $event; emit('clear')" />

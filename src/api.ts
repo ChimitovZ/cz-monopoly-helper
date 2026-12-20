@@ -26,7 +26,7 @@ export interface Room {
 
 type Preview = Omit<Room, 'players' | 'history'>
 let retry: { signature: string, id: string } | null = null
-export const endpoint = (code: string) => '/api/rooms' + (code ? '/' + code : '')
+export const endpoint = (code: string) => './api/rooms' + (code ? '/' + code : '')
 
 export function lookup(code: string): Promise<Room | Preview> {
   return request(code)

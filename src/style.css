@@ -14,9 +14,13 @@
   --color-border: #283432;
 }
 :root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; background: var(--color-background); color: var(--color-foreground) }
+* { scrollbar-width: none }
+*::-webkit-scrollbar { display: none }
 body { min-height: 100svh; background: radial-gradient(ellipse at 29% 33%, #0c2b24, transparent 53%); font-variant-numeric: tabular-nums }
 button:not(:disabled) { cursor: pointer }
-main { width: min(100% - 40px, 980px); margin: auto; padding-bottom: max(32px, env(safe-area-inset-bottom)) }
+main { width: min(100% - 40px, 980px); margin:auto; height:100dvh; display:grid; grid-template-rows:auto auto 1fr; padding-bottom:max(12px, env(safe-area-inset-bottom)) }
+main.lobby { grid-template-rows:auto 1fr }
+main > * { min-width:0 }
 .between, .brand, .status, .resume, .hint, .entry, .profiles { display:flex; align-items:center; gap:10px }
 .between { justify-content:space-between }
 header { height: 92px; border-bottom: 1px solid #ffffff12 }
@@ -25,7 +29,7 @@ header { height: 92px; border-bottom: 1px solid #ffffff12 }
 .caption, small, .hint, .intro p, .status { color: var(--color-muted-foreground); font-size: 14px }
 small { display:block; overflow-wrap:anywhere }
 .welcome, .dashboard { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; align-items:start }
-.welcome { align-items:center; min-height: calc(94svh - 92px); padding: 48px 0; gap: 8% }
+.welcome { align-items:center; gap: 8% }
 .intro { text-align:center }
 .art { width: min(100%, 420px); margin:auto; filter: drop-shadow(0 21px 19px #0005) }
 h1 { font-weight: 650; font-size: clamp(32px, 4vw, 50px); letter-spacing: -.045em; margin: 14px 0 6px; line-height:1.2 }
@@ -54,7 +58,7 @@ form [type=submit] svg, .hint svg { width:20px; height:20px; flex-shrink:0 }
 .online::before { background:var(--color-primary) }
 .room { margin:24px 0 }
 .room strong { font-size:20px }
-.profiles { overflow:auto; scrollbar-width:thin; gap:8px }
+.profiles { gap:8px; justify-content:flex-end }
 :is(.profiles, .recipients) [aria-pressed=true] { background:#163f34; color:#8efad0; border:1px solid #327761 }
 .balance { padding:26px; border-radius:24px; border:1px solid #398568; background: repeating-radial-gradient(ellipse at 117% 0%, transparent 0 6px, #acffdb12 7px, transparent 8px), linear-gradient(120deg,#0d664f,#06372f) }
 .balance small { color:#d1ede3 }
@@ -67,11 +71,16 @@ form [type=submit] svg, .hint svg { width:20px; height:20px; flex-shrink:0 }
 h2 { font-size:18px; font-weight:600 }
 .dice, .ledger { padding:18px }
 .dice div { margin-right:auto }
+.dice .between > div { min-width:0 }
+.dice small { display:flex; white-space:nowrap; gap:4px }
 .dice button { color:var(--color-primary); padding:10px }
 .dice svg { width:24px; height:24px }
-.entry { width:100%; text-align:left; padding:14px 2px; font-size:15px; flex-wrap:wrap }
+.ledger { align-self:stretch; min-width:0 }
+.ledger-body { flex:1; min-height:100px; contain:size }
+.pager { height:44px }
+.entry { width:100%; text-align:left; height:56px; font-size:15px }
 .entry + .entry { border-top:1px solid #ffffff10 }
-.entry span { flex:1; min-width:65px; overflow-wrap:anywhere }
+.entry > span { flex:1; min-width:0 }
 .entry strong { max-width:100%; overflow-wrap:anywhere }
 .entry svg { width:16px; color:#97aaa6 }
 .entry small { font-size:12px }
@@ -89,9 +98,10 @@ dialog::backdrop { background:#020606b8; backdrop-filter:blur(6px) }
 @media (max-width: 800px) {
   main { width:min(100% - 32px,480px) }
   header { height:66px }
-  .welcome, .dashboard { grid-template-columns: minmax(0,1fr); gap:16px; min-height:0 }
-  .welcome { padding:18px 0 0; gap:24px }
-  .art { width:min(70%, 30svh) }
+  .welcome, .dashboard { grid-template-columns: minmax(0,1fr); gap:12px }
+  .dashboard { grid-template-rows:auto 1fr }
+  .welcome { align-content:center; gap:16px }
+  .art { width:min(70%, max(0px, (100dvh - 680px) * 1.4)) }
   h1 { margin-top:8px }
   .intro p { font-size:14px }
   .setup, .balance { padding:20px }
@@ -107,3 +117,60 @@ dialog::backdrop { background:#020606b8; backdrop-filter:blur(6px) }
   .room button { padding:10px }
 }
 dialog .transfer { gap: 12px }
+@media (max-width:800px), (max-height:780px) {
+  header { height:54px }
+  .room { margin:8px 0 }
+  .dashboard, .dashboard section { gap:10px }
+  .balance { padding:14px }
+  .balance strong { font-size:clamp(26px, 8vw, 40px); margin:2px 0 12px }
+  .balance button { height:58px; gap:2px }
+  .dice, .ledger { padding:10px }
+  .dice canvas { width:140px }
+  .balance small { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+}
+@media (max-height:720px) {
+  main { padding-bottom:max(6px, env(safe-area-inset-bottom)) }
+  header { height:42px }
+  .room { margin:4px 0 }
+  .room strong { font-size:17px }
+  .dashboard, .dashboard section, .ledger { gap:6px }
+  .dashboard [data-slot=button], .room [data-slot=button] { min-height:36px; height:36px }
+  .balance { padding:8px 10px }
+  .balance strong { margin:0 0 6px; font-size:26px }
+  .balance [data-slot=button] { height:48px }
+  .dice, .ledger { padding:6px 8px; border-radius:16px }
+  .dice canvas { width:90px }
+  .dice h2 { font-size:15px }
+  [data-slot=tabs-list] { height:40px }
+  .setup, dialog { padding:12px }
+  .setup form, dialog form, dialog .transfer { gap:6px; margin-top:0 }
+  .setup label, dialog label { gap:3px }
+  [data-slot=input], form [type=submit] { height:42px; margin-top:0 }
+  .hint, .resume { margin-top:8px }
+  dialog .mb-4 { margin-bottom:4px }
+  dialog [data-slot=button] { min-height:36px }
+  dialog .amount, #keypad { gap:4px }
+}
+@media (max-height:540px) {
+  .intro, .hint { display:none }
+  .welcome { grid-template-columns:1fr; max-width:460px; width:100%; margin:auto }
+  .dice canvas { display:none }
+}
+@media (min-width:600px) and (max-height:540px) {
+  main { width:calc(100% - 24px) }
+  main:not(.lobby) { grid-template-columns:1fr 1.4fr; grid-template-rows:auto 1fr; column-gap:16px }
+  main:not(.lobby) header { height:auto; border:0 }
+  .dashboard { grid-column:1 / -1; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:1fr }
+  dialog:has(.transfer) { width:min(720px, 100%); margin:auto; max-height:100dvh }
+  dialog .transfer { grid-template-columns:1fr 1fr; align-items:start; grid-template-rows:repeat(3,auto) 1fr }
+  .transfer .amount { grid-column:2; grid-row:1 / 5 }
+  .transfer [type=submit] { grid-column:1 }
+}
+@media (max-height:400px) {
+  .lobby header { display:none }
+  .lobby { grid-template-rows:1fr }
+  dialog:has(.transfer) { padding:6px 12px }
+}
+@media (max-height:350px) {
+  dialog .transfer:has([aria-expanded=true]) .amount > .grid:not(#keypad) { display:none }
+}

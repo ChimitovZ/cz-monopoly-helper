@@ -63,7 +63,7 @@ function enter(data: Room) {
   const saved = Number(sessionStorage.getItem('active-' + data.code))
   const mine = data.players.filter(p => p.mine)
   choose(mine.find(p => p.id === saved)?.id ?? mine[0].id)
-  history.replaceState(null, '', '/?room=' + data.code)
+  history.replaceState(null, '', '?room=' + data.code)
   connect()
 }
 
@@ -108,7 +108,7 @@ if (valid(code)) run(() => resume(code))
 <template>
   <main :aria-busy="busy" :class="{ lobby: !room }">
     <header class="between">
-      <a class="brand" href="/"><Landmark />Касса</a>
+      <a class="brand" href="./"><Landmark />Касса</a>
       <span v-if="room" class="status" :class="{ online: status === 'В сети' }">{{ status }}</span>
       <span v-else class="caption">Для Монополии</span>
     </header>
